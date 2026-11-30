@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">工時</string>
+    <string name="shortcut_clock_in">上班打卡</string>
+    <string name="shortcut_clock_out">下班打卡</string>
+</resources>

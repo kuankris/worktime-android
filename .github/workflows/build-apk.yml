@@ -1,0 +1,48 @@
+# 上傳到 GitHub 後會自動編譯 APK，並發布到 Releases，產生固定的下載連結：
+# https://github.com/<你的帳號>/<repository 名稱>/releases/latest/download/WorkTime.apk
+name: 編譯並發布 APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: 編譯
+        run: gradle assembleDebug --stacktrace
+
+      - name: 整理檔名
+        run: cp app/build/outputs/apk/debug/app-debug.apk WorkTime.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WorkTime-apk
+          path: WorkTime.apk
+
+      - name: 發布到 Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: 工時 第 ${{ github.run_number }} 版
+          body: 下載 WorkTime.apk，在 Android 手機上打開安裝。
+          make_latest: true
+          files: WorkTime.apk

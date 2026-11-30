@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_in"
+        android:shortcutId="clock_in"
+        android:shortcutShortLabel="@string/shortcut_clock_in">
+        <intent
+            android:action="com.worktime.app.CLOCK_IN"
+            android:targetClass="com.worktime.app.MainActivity"
+            android:targetPackage="com.worktime.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_out"
+        android:shortcutId="clock_out"
+        android:shortcutShortLabel="@string/shortcut_clock_out">
+        <intent
+            android:action="com.worktime.app.CLOCK_OUT"
+            android:targetClass="com.worktime.app.MainActivity"
+            android:targetPackage="com.worktime.app" />
+    </shortcut>
+</shortcuts>
