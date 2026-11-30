@@ -197,9 +197,9 @@ fun StatsScreen() {
             StatTile("最長一天", Fmt.hours(s.longest), Modifier.weight(1f), unit = "h")
         }
 
-        Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp)) {
-                val onDark = MaterialTheme.colorScheme.surface
+                val onDark = MaterialTheme.colorScheme.onPrimaryContainer
                 Text("加班費試算 · 時薪 NT$ ${Fmt.money(d.settings.hourlyRate)}", color = onDark.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall)
                 Text("NT$ ${Fmt.money(s.pay)}", color = onDark, fontSize = 32.sp, fontWeight = FontWeight.Bold)
                 Text(

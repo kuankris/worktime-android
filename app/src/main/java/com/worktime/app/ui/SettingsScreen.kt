@@ -107,6 +107,21 @@ fun SettingsScreen(onEditPlace: (Workplace) -> Unit) {
     ) {
         Text("設定", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
 
+        // ---------- 外觀 ----------
+        SectionLabel("外觀")
+        SectionCard {
+            Text("主題", style = MaterialTheme.typography.bodyLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                listOf("light" to "淺色", "dark" to "深色", "system" to "跟隨系統").forEach { (v, label) ->
+                    FilterChip(
+                        selected = s.themeMode == v,
+                        onClick = { Store.updateSettings { it.copy(themeMode = v) } },
+                        label = { Text(label) },
+                    )
+                }
+            }
+        }
+
         // ---------- 工作規則 ----------
         SectionLabel("工作規則")
         SectionCard {

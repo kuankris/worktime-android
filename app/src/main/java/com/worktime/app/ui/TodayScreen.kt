@@ -145,8 +145,8 @@ fun TodayScreen() {
                 modifier = Modifier.weight(1f).height(56.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (active != null) MaterialTheme.colorScheme.onSurface else accent,
-                    contentColor = if (active != null) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onPrimary,
+                    containerColor = if (active != null) MaterialTheme.colorScheme.primaryContainer else accent,
+                    contentColor = if (active != null) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onPrimary,
                 ),
             ) {
                 Text(if (active != null) "下班打卡" else "上班打卡", fontSize = 17.sp, fontWeight = FontWeight.Bold)

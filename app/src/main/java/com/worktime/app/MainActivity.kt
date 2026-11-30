@@ -3,9 +3,15 @@ package com.worktime.app
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import android.graphics.Color
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.worktime.app.data.Fmt
 import com.worktime.app.data.Store
 import com.worktime.app.ui.MainScreen
@@ -23,7 +29,24 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) handleShortcut(intent)
         setContent {
-            WorkTimeTheme {
+            val data by Store.data.collectAsState()
+            val systemDark = isSystemInDarkTheme()
+            val dark = when (data.settings.themeMode) {
+                "dark" -> true
+                "system" -> systemDark
+                else -> false
+            }
+            // 狀態列與導覽列的圖示顏色跟著 App 的深淺色切換
+            DisposableEffect(dark) {
+                val style = if (dark) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
+            WorkTimeTheme(dark = dark) {
                 MainScreen()
             }
         }

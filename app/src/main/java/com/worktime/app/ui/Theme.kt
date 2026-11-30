@@ -1,6 +1,5 @@
 package com.worktime.app.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -17,7 +16,7 @@ private val LightColors = lightColorScheme(
     onPrimary = Color.White,
     primaryContainer = Color(0xFFE8ECFB),
     onPrimaryContainer = Color(0xFF1E2F80),
-    background = Color(0xFFF4F5F7),
+    background = Color(0xFFF7F8FA),
     onBackground = Color(0xFF151821),
     surface = Color.White,
     onSurface = Color(0xFF151821),
@@ -43,8 +42,7 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun WorkTimeTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun WorkTimeTheme(dark: Boolean, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalAmber provides if (dark) Color(0xFFF0A350) else Color(0xFFB45309)) {
         MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, content = content)
     }

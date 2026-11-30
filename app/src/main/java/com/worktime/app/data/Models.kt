@@ -68,6 +68,8 @@ data class WorkSettings(
     val notifyEndOfDay: Boolean = true,
     val autoClockEnabled: Boolean = false,
     val workplaces: List<Workplace> = emptyList(),
+    /** 外觀：light 淺色、dark 深色、system 跟隨系統 */
+    val themeMode: String = "light",
 ) {
     val targetMillis: Long get() = (targetHours * HOUR).toLong()
 
