@@ -3,6 +3,7 @@ package com.worktime.app.ui
 import android.Manifest
 import android.content.Context
 import android.location.Geocoder
+import android.view.ViewOutlineProvider
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -52,6 +53,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -106,6 +108,9 @@ fun WorkplaceEditorScreen(place: Workplace, isNew: Boolean, onClose: () -> Unit)
         MapView(context).apply {
             setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
+            // 地圖只畫在自己的範圍內，避免蓋到上方標題列和下方欄位
+            outlineProvider = ViewOutlineProvider.BOUNDS
+            clipToOutline = true
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
             controller.setZoom(17.0)
             controller.setCenter(GeoPoint(place.latitude, place.longitude))
@@ -214,8 +219,8 @@ fun WorkplaceEditorScreen(place: Workplace, isNew: Boolean, onClose: () -> Unit)
         }
 
         // 地圖
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+            AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().clipToBounds())
             // 大頭針尖端對準地圖正中央
             Icon(
                 Icons.Filled.Place, contentDescription = null, tint = accent,
