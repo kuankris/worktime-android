@@ -70,6 +70,10 @@ data class WorkSettings(
     val workplaces: List<Workplace> = emptyList(),
     /** 外觀：light 淺色、dark 深色、system 跟隨系統 */
     val themeMode: String = "light",
+    /** 背景圖片的版本（0 = 沒有背景圖片），換圖時更新以重新載入 */
+    val backgroundVersion: Long = 0L,
+    /** 背景圖片上蓋一層底色的濃度，越高文字越清楚 */
+    val backgroundDim: Float = 0.6f,
 ) {
     val targetMillis: Long get() = (targetHours * HOUR).toLong()
 

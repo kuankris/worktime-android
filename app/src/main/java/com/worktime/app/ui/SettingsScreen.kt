@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -22,6 +25,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Slider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -35,7 +40,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.worktime.app.data.BackgroundImage
 import com.worktime.app.data.Fmt
 import com.worktime.app.data.Store
 import com.worktime.app.data.WorkSettings
@@ -56,7 +64,9 @@ import com.worktime.app.data.Workplace
 import com.worktime.app.location.GeofenceManager
 import com.worktime.app.notify.Notifier
 import java.io.File
+import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,6 +108,25 @@ fun SettingsScreen(onEditPlace: (Workplace) -> Unit) {
 
     LaunchedEffect(s.autoClockEnabled, s.workplaces) { GeofenceManager.sync(context) }
 
+    // 背景圖片：用系統的相片挑選器，不需要相簿權限
+    val scope = rememberCoroutineScope()
+    var importing by remember { mutableStateOf(false) }
+    val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            importing = true
+            scope.launch {
+                val ok = BackgroundImage.import(context, uri)
+                importing = false
+                if (ok) {
+                    Store.updateSettings { it.copy(backgroundVersion = System.currentTimeMillis()) }
+                } else {
+                    Toast.makeText(context, "這張圖片無法使用，請換一張試試", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+    var dim by remember(s.backgroundDim) { mutableFloatStateOf(s.backgroundDim) }
+
     var confirmClear by remember { mutableStateOf(false) }
     var rateText by rememberSaveable { mutableStateOf(Fmt.money(s.hourlyRate).replace(",", "")) }
 
@@ -119,6 +148,35 @@ fun SettingsScreen(onEditPlace: (Workplace) -> Unit) {
                         label = { Text(label) },
                     )
                 }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.padding(top = 8.dp))
+            val hasBackground = s.backgroundVersion > 0
+            SettingRow("背景圖片", if (hasBackground) "已設定自己的照片" else "選一張自己的照片當背景") {
+                if (importing) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    TextButton(onClick = {
+                        pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }) { Text(if (hasBackground) "更換" else "選擇圖片") }
+                    if (hasBackground) {
+                        TextButton(onClick = {
+                            BackgroundImage.clear(context)
+                            Store.updateSettings { it.copy(backgroundVersion = 0L) }
+                        }) { Text("移除", color = MaterialTheme.colorScheme.error) }
+                    }
+                }
+            }
+            if (hasBackground) {
+                Text(
+                    "淡化程度 ${(dim * 100).roundToInt()}%（越高文字越清楚）",
+                    style = MaterialTheme.typography.bodySmall, color = muted,
+                )
+                Slider(
+                    value = dim,
+                    onValueChange = { dim = it },
+                    onValueChangeFinished = { Store.updateSettings { it.copy(backgroundDim = dim) } },
+                    valueRange = 0.2f..0.9f,
+                )
             }
         }
 
