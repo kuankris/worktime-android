@@ -220,7 +220,7 @@ object Store {
         val remain = d.settings.targetMillis - today
         if (remain <= 0) return null
         var t = at + remain
-        repeat(4) { t = at + remain + WorkCalc.lunchOverlap(at, t, d.settings) }
+        repeat(4) { t = at + remain + WorkCalc.lunchOverlap(a.start, at, t, d.settings) }
         return t
     }
 

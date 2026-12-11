@@ -189,20 +189,8 @@ fun SettingsScreen(onEditPlace: (Workplace) -> Unit) {
                 TextButton(onClick = { Store.updateSettings { it.copy(targetHours = (it.targetHours + 0.5).coerceAtMost(16.0)) } }) { Text("＋") }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
-            SettingRow("自動扣除午休", "工作時段遇到午休會自動暫停計時") {
+            SettingRow("自動扣除午休", "不管幾點上班，上班滿 4 小時後扣 1 小時午休；待滿 9 小時 = 工作 8 小時") {
                 Switch(checked = s.lunchEnabled, onCheckedChange = { v -> Store.updateSettings { it.copy(lunchEnabled = v) } })
-            }
-            if (s.lunchEnabled) {
-                SettingRow("午休開始") {
-                    TextButton(onClick = {
-                        pickTime(context, s.lunchStartMinutes) { m -> Store.updateSettings { it.copy(lunchStartMinutes = m) } }
-                    }) { Text(Fmt.minutesOfDay(s.lunchStartMinutes)) }
-                }
-                SettingRow("午休結束") {
-                    TextButton(onClick = {
-                        pickTime(context, s.lunchEndMinutes) { m -> Store.updateSettings { it.copy(lunchEndMinutes = m) } }
-                    }) { Text(Fmt.minutesOfDay(s.lunchEndMinutes)) }
-                }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
             Text("加班計算單位（未滿一個單位不計）", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))

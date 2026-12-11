@@ -113,20 +113,22 @@ object WorkCalc {
         return t.hour * 60 + t.minute
     }
 
-    /** 時段 a~b 與每日午休時段重疊的毫秒數 */
-    fun lunchOverlap(a: Long, b: Long, s: WorkSettings): Long {
-        if (!s.lunchEnabled || b <= a || s.lunchEndMinutes <= s.lunchStartMinutes) return 0
-        val d0 = dayOf(a)
-        var total = 0L
-        for (i in 0..2) {
-            val base = startOfDay(d0.plusDays(i.toLong()))
-            val ls = base + s.lunchStartMinutes * MINUTE
-            val le = base + s.lunchEndMinutes * MINUTE
-            val overlap = min(b, le) - max(a, ls)
-            if (overlap > 0) total += overlap
-        }
-        return total
+    /** 午休規則：不管幾點上班，上班滿 4 小時後的那 1 小時算午休（不計工時）。
+     *  例：09:00 上班 → 13:00–14:00 午休；07:00 上班 → 11:00–12:00 午休。
+     *  所以待滿 9 小時 = 工作 8 小時。 */
+    const val LUNCH_AFTER: Long = 4 * 60 * MINUTE
+    const val LUNCH_LENGTH: Long = 60 * MINUTE
+
+    /** 這段上班（shiftStart 開始）裡，a~b 之間落在午休的毫秒數 */
+    fun lunchOverlap(shiftStart: Long, a: Long, b: Long, s: WorkSettings): Long {
+        if (!s.lunchEnabled || b <= a) return 0
+        val ls = shiftStart + LUNCH_AFTER
+        val le = ls + LUNCH_LENGTH
+        return max(0L, min(b, le) - max(a, ls))
     }
+
+    /** 一整段上班 a~b 要扣的午休毫秒數 */
+    fun lunchOverlap(a: Long, b: Long, s: WorkSettings): Long = lunchOverlap(a, a, b, s)
 
     /** 依加班計算單位，回傳可計的加班毫秒數 */
     fun overtime(worked: Long, s: WorkSettings): Long {
