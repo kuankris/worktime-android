@@ -133,7 +133,6 @@ fun TodayScreen() {
             }
             Row(Modifier.fillMaxWidth()) {
                 TrioItem("上班", today?.firstIn?.let { Fmt.hm(it) } ?: "—", Modifier.weight(1f))
-                TrioItem("休息", "${(today?.breakMillis ?: 0L) / 60_000} 分", Modifier.weight(1f))
                 TrioItem(outLabel, outValue, Modifier.weight(1f))
             }
         }
